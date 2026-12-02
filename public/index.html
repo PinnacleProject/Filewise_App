@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Filewise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ================= Design tokens ================= */
+:root{
+  --ink:#1B241F;
+  --ink-soft:#4E5951;
+  --ink-faint:#7C877E;
+  --paper:#F5F6F1;
+  --surface:#FFFFFF;
+  --surface-2:#ECEFE8;
+  --line:#DBE0D6;
+  --accent:#2E6E5E;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E1EEE9;
+  --accent-soft-ink:#1F4C40;
+  --focus:#2E6E5E;
+
+  --good:#1F8A55; --good-soft:#E3F3E9;
+  --warn:#A9670C; --warn-soft:#FBEED9;
+  --crit:#B23B29; --crit-soft:#FBE4E1;
+  --info:#2E6DA4; --info-soft:#E4EEF6;
+  --neutral:#5B655D; --neutral-soft:#E7EAE3;
+
+  --shadow: 0 1px 2px rgba(20,30,24,.05), 0 8px 24px -10px rgba(20,30,24,.16);
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#E7ECE8; --ink-soft:#ABB6AD; --ink-faint:#7C8A80;
+    --paper:#10140F; --surface:#171D17; --surface-2:#1D251E;
+    --line:#2B342C;
+    --accent:#57B296; --accent-ink:#06140F; --accent-soft:#1B332B; --accent-soft-ink:#8FDCC3;
+    --focus:#57B296;
+    --good:#49C285; --good-soft:#153524;
+    --warn:#E3A43D; --warn-soft:#3B2C10;
+    --crit:#E2725F; --crit-soft:#3B1E18;
+    --info:#6FAAE0; --info-soft:#15283C;
+    --neutral:#9AA69C; --neutral-soft:#232B24;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E7ECE8; --ink-soft:#ABB6AD; --ink-faint:#7C8A80;
+  --paper:#10140F; --surface:#171D17; --surface-2:#1D251E;
+  --line:#2B342C;
+  --accent:#57B296; --accent-ink:#06140F; --accent-soft:#1B332B; --accent-soft-ink:#8FDCC3;
+  --focus:#57B296;
+  --good:#49C285; --good-soft:#153524;
+  --warn:#E3A43D; --warn-soft:#3B2C10;
+  --crit:#E2725F; --crit-soft:#3B1E18;
+  --info:#6FAAE0; --info-soft:#15283C;
+  --neutral:#9AA69C; --neutral-soft:#232B24;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.55);
+}
+
+/* ================= Base ================= */
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Source Sans 3', -apple-system, 'Segoe UI', sans-serif;
+  font-size:14.5px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{
+  font-family:'Libre Franklin', 'Source Sans 3', sans-serif;
+  font-weight:700;
+  color:var(--ink);
+  margin:0;
+  text-wrap:balance;
+}
+.mono{ font-family:'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric:tabular-nums; }
+a{ color:inherit; }
+button{ font-family:inherit; }
+::selection{ background:var(--accent-soft); color:var(--accent-soft-ink); }
+:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; border-radius:4px; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+
+/* ================= Layout shell ================= */
+#root{ min-height:100%; }
+.app-shell{ display:grid; grid-template-columns:236px 1fr; min-height:100vh; }
+@media (max-width: 860px){ .app-shell{ grid-template-columns:1fr; } .sidebar{ display:none; } }
+
+.sidebar{
+  background:var(--surface);
+  border-right:1px solid var(--line);
+  display:flex; flex-direction:column;
+  padding:20px 14px;
+  gap:22px;
+}
+.brand{ display:flex; align-items:center; gap:10px; padding:2px 8px 10px; }
+.brand-mark{
+  width:34px; height:34px;
+  display:flex; align-items:center; justify-content:center;
+  flex:none;
+}
+.brand-mark svg{ width:34px; height:34px; }
+.brand-name{ font-family:'Libre Franklin',sans-serif; font-weight:800; font-size:17px; letter-spacing:-0.01em; }
+.brand-tag{ font-size:11px; color:var(--ink-faint); margin-top:1px; }
+
+.nav{ display:flex; flex-direction:column; gap:2px; }
+.nav-item{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 10px; border-radius:8px;
+  color:var(--ink-soft); font-weight:600; font-size:13.5px;
+  cursor:pointer; border:1px solid transparent; background:none; text-align:left; width:100%;
+}
+.nav-item svg{ width:16px; height:16px; flex:none; opacity:.85; }
+.nav-item:hover{ background:var(--surface-2); color:var(--ink); }
+.nav-item.active{ background:var(--accent-soft); color:var(--accent-soft-ink); }
+.nav-item.active svg{ opacity:1; }
+.nav-section-label{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); font-weight:700; padding:14px 10px 2px; }
+
+.sidebar-foot{ margin-top:auto; display:flex; flex-direction:column; gap:8px; }
+.user-card{
+  display:flex; align-items:center; gap:10px;
+  padding:9px; border-radius:10px; background:var(--surface-2);
+  border:1px solid var(--line);
+}
+.avatar{
+  width:32px; height:32px; border-radius:50%;
+  background:var(--accent); color:var(--accent-ink);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:13px; flex:none;
+}
+.user-card-name{ font-weight:700; font-size:13px; line-height:1.25; }
+.role-badge{
+  display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+  padding:1px 7px; border-radius:20px; margin-top:2px;
+}
+.role-partner{ background:var(--accent-soft); color:var(--accent-soft-ink); }
+.role-hr{ background:var(--info-soft); color:var(--info); }
+.role-staff{ background:var(--neutral-soft); color:var(--neutral); }
+.link-btn{
+  background:none; border:none; color:var(--ink-faint); font-size:12.5px; font-weight:600;
+  cursor:pointer; padding:6px 4px; text-align:left;
+}
+.link-btn:hover{ color:var(--ink); }
+
+.main{ display:flex; flex-direction:column; min-width:0; }
+.topbar{
+  display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+  padding:22px 28px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap;
+}
+.topbar h1{ font-size:22px; }
+.topbar p{ margin:4px 0 0; color:var(--ink-soft); font-size:13.5px; max-width:60ch; }
+.content{ padding:22px 28px 60px; flex:1; }
+
+/* ================= Buttons & inputs ================= */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:8px 14px; border-radius:8px; font-weight:600; font-size:13.5px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  cursor:pointer; white-space:nowrap;
+}
+.btn:hover{ background:var(--surface-2); }
+.btn-primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.btn-primary:hover{ filter:brightness(1.06); }
+.btn-ghost{ border-color:transparent; background:none; }
+.btn-ghost:hover{ background:var(--surface-2); }
+.btn-sm{ padding:5px 10px; font-size:12.5px; border-radius:7px; }
+.btn:disabled{ opacity:.5; cursor:not-allowed; }
+.btn:disabled:hover{ background:var(--surface); }
+
+label{ display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:5px; }
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=tel], select, textarea{
+  width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-family:inherit; font-size:13.5px;
+}
+textarea{ resize:vertical; min-height:64px; }
+.field{ margin-bottom:14px; }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:560px){ .field-row{ grid-template-columns:1fr; } }
+.checkrow{ display:flex; flex-wrap:wrap; gap:8px 16px; }
+.checkrow label{ display:flex; align-items:center; gap:6px; font-weight:600; font-size:13px; color:var(--ink); margin:0; }
+.field-error{ color:var(--crit); font-size:12px; margin-top:5px; }
+
+/* ================= Cards / panels ================= */
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); }
+.card-pad{ padding:18px 20px; }
+.section-title{ font-size:15px; margin-bottom:2px; }
+.section-sub{ color:var(--ink-faint); font-size:12.5px; margin-top:2px; }
+
+.stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:22px; }
+.stat-tile{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); padding:16px 18px; box-shadow:var(--shadow); }
+.stat-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); }
+.stat-value{ font-family:'Libre Franklin',sans-serif; font-weight:800; font-size:28px; margin-top:6px; }
+.stat-sub{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
+
+/* ================= Chips ================= */
+.chip{
+  display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:20px;
+  font-size:11.5px; font-weight:700; white-space:nowrap; line-height:1.5;
+}
+.chip::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:none; }
+.chip-neutral{ background:var(--neutral-soft); color:var(--neutral); }
+.chip-info{ background:var(--info-soft); color:var(--info); }
+.chip-warn{ background:var(--warn-soft); color:var(--warn); }
+.chip-good{ background:var(--good-soft); color:var(--good); }
+.chip-crit{ background:var(--crit-soft); color:var(--crit); }
+
+.svc-chip{ background:var(--surface-2); color:var(--ink-soft); border-radius:6px; font-size:11px; font-weight:700; padding:2px 6px; }
+.svc-chip-removable{ display:inline-flex; align-items:center; gap:5px; padding:4px 5px 4px 10px; border-radius:20px; font-size:12px; }
+.svc-remove{ background:none; border:none; color:var(--ink-faint); cursor:pointer; font-size:14px; line-height:1; width:17px; height:17px; border-radius:50%; padding:0; }
+.svc-remove:hover{ color:var(--crit); background:var(--crit-soft); }
+
+/* ================= Table ================= */
+.table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }
+table{ border-collapse:collapse; width:100%; min-width:640px; }
+th{ text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); font-weight:700; padding:11px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+td{ padding:11px 14px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:middle; }
+tr:last-child td{ border-bottom:none; }
+tbody tr:hover{ background:var(--surface-2); }
+.row-click{ cursor:pointer; }
+.cell-name{ font-weight:700; }
+.cell-sub{ color:var(--ink-faint); font-size:12px; margin-top:1px; }
+
+.toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
+.toolbar .spacer{ flex:1; }
+.search-input{ min-width:220px; }
+.pill-filter{
+  display:flex; gap:6px; flex-wrap:wrap;
+}
+.pill-filter button{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-soft);
+  padding:5px 11px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer;
+}
+.pill-filter button.active{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+.empty-state{ padding:40px 20px; text-align:center; color:var(--ink-faint); }
+.empty-state strong{ color:var(--ink-soft); display:block; margin-bottom:4px; font-size:13.5px; }
+
+/* ================= Overlay / drawer / modal ================= */
+.overlay{ position:fixed; inset:0; background:rgba(10,14,10,.42); display:flex; justify-content:flex-end; z-index:40; }
+.overlay.center{ justify-content:center; align-items:center; padding:20px; }
+.drawer{ width:min(440px,100%); background:var(--surface); height:100%; overflow-y:auto; box-shadow:-12px 0 30px -10px rgba(0,0,0,.3); }
+.modal{ width:min(460px,100%); background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow); max-height:90vh; overflow-y:auto; }
+.panel-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:18px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--surface); }
+.panel-body{ padding:20px; }
+.panel-foot{ padding:16px 20px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; position:sticky; bottom:0; background:var(--surface); }
+.icon-btn{ background:none; border:none; color:var(--ink-faint); cursor:pointer; font-size:18px; line-height:1; padding:2px 6px; border-radius:6px; }
+.icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+
+.detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; margin:16px 0; }
+.detail-item .k{ font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); font-weight:700; }
+.detail-item .v{ font-size:13.5px; margin-top:2px; }
+.divider{ height:1px; background:var(--line); margin:16px 0; border:none; }
+
+.timeline{ display:flex; flex-direction:column; gap:12px; }
+.timeline-item{ display:flex; gap:10px; }
+.timeline-dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); margin-top:6px; flex:none; }
+.timeline-body .t-title{ font-size:13px; font-weight:600; }
+.timeline-body .t-meta{ font-size:11.5px; color:var(--ink-faint); margin-top:1px; }
+
+.callout{ border:1px solid var(--line); background:var(--surface-2); border-radius:var(--radius); padding:12px 14px; font-size:13px; color:var(--ink-soft); }
+.callout strong{ color:var(--ink); }
+.callout.accent{ border-color:color-mix(in srgb, var(--accent) 35%, var(--line)); background:var(--accent-soft); color:var(--accent-soft-ink); }
+
+.toast-stack{ position:fixed; bottom:18px; right:18px; display:flex; flex-direction:column; gap:8px; z-index:80; }
+.toast{ background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600; box-shadow:var(--shadow); max-width:340px; }
+.toast.toast-err{ background:var(--crit); }
+
+/* ================= Login ================= */
+.login-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:
+  radial-gradient(1100px 500px at 15% -10%, var(--accent-soft), transparent 60%), var(--paper); padding:24px; }
+.login-card{ width:min(880px,100%); display:grid; grid-template-columns:1.1fr 1fr; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); }
+@media (max-width:760px){ .login-card{ grid-template-columns:1fr; } .login-aside{ display:none; } }
+.login-aside{ background:var(--ink); color:var(--paper); padding:34px 30px; display:flex; flex-direction:column; justify-content:space-between; }
+.login-aside h2{ color:var(--paper); font-size:22px; margin-top:20px; }
+.login-aside p{ color:#C8D2CB; font-size:13px; margin-top:10px; line-height:1.6; }
+.login-form-side{ background:var(--surface); padding:34px 30px; }
+.login-form-side h1{ font-size:20px; }
+.login-form-side .lede{ color:var(--ink-faint); font-size:12.5px; margin:5px 0 22px; }
+
+/* ================= Misc ================= */
+.footer-note{ margin-top:30px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink-faint); font-size:11.5px; }
+.badge-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+.spinner-line{ display:flex; align-items:center; justify-content:center; min-height:100vh; color:var(--ink-faint); font-size:13px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="overlay-root"></div>
+<div class="toast-stack" id="toast-stack"></div>
+
+<script>
+/* ======================================================================
+   Filewise — practice-management workspace, backed by a real server.
+   All data lives in Postgres; this file only renders it and calls the API.
+   ====================================================================== */
+(function(){
+  "use strict";
+
+  var STATE = null;          // populated from GET /api/state after login
+  var ZOHO_CONFIGURED = false;
+  var BOOT_DONE = false;
+
+  var FIRM = { name: "M/s. R S N L & Associates", tagline: "Chartered Accountants" };
+  var OTHER_SERVICE_LABEL = "Other Services";
+
+  var ICONS = {
+    dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+    clients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="8.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.2 4.5 5.4"/></svg>',
+    consent:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9.5 14l2 2 3.5-4"/></svg>',
+    tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>',
+    services:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11.5 3H5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 .6 1.4l8 8a2 2 0 0 0 2.8 0l6.5-6.5a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-1.4-.6z"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/></svg>',
+    staff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c0-4.1 3.3-6.8 7.5-6.8s7.5 2.7 7.5 6.8"/></svg>',
+    integrations:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="12" r="3.2"/><circle cx="17" cy="6" r="2.6"/><circle cx="17" cy="18" r="2.6"/><path d="M9.7 10.6l4.8-3.2M9.7 13.4l4.8 3.2"/></svg>',
+    billing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 8h6M8.5 8c1.3 0 3.7.4 3.7 2.6S9.8 13.2 8.5 13.2M8.5 13.2H14M8.5 13.2 14 18"/></svg>'
+  };
+
+  /* Original firm emblem — a shield mark with an "R" monogram (not affiliated with or copied from ICAI). */
+  var LOGO_MARK = '<svg viewBox="0 0 40 40" role="img" aria-label="Firm emblem">'+
+    '<path d="M20 2.2 L36.5 8.2 V19.2 C36.5 29.4 29.3 35.9 20 38.8 C10.7 35.9 3.5 29.4 3.5 19.2 V8.2 Z" fill="var(--accent)"/>'+
+    '<path d="M20 2.2 L36.5 8.2 V19.2 C36.5 29.4 29.3 35.9 20 38.8 C10.7 35.9 3.5 29.4 3.5 19.2 V8.2 Z" fill="none" stroke="var(--accent-ink)" stroke-opacity=".18" stroke-width="1"/>'+
+    '<text x="20" y="24.5" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-weight="800" font-size="16" fill="var(--accent-ink)">R</text>'+
+    '<path d="M12 29.6 H28" stroke="var(--accent-ink)" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>'+
+  '</svg>';
+
+  /* ---------------- API layer ---------------- */
+  function api(method, path, body){
+    var opts = { method: method, credentials: "include", headers: {} };
+    if(body !== undefined){
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    return fetch("/api"+path, opts).then(function(res){
+      return res.text().then(function(text){
+        var data = null;
+        try{ data = text ? JSON.parse(text) : null; }catch(e){ data = null; }
+        if(!res.ok){
+          if(res.status===401 && BOOT_DONE){ STATE = null; render(); }
+          var msg = (data && data.error) ? data.error : ("Request failed ("+res.status+").");
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+  function loadState(){ return api("GET","/state").then(function(data){ STATE = data; return data; }); }
+  function refreshZohoConfigured(){
+    return api("GET","/zoho/status").then(function(s){ ZOHO_CONFIGURED = !!s.configured; }).catch(function(){});
+  }
+  /** Runs an API call, reloads STATE on success, re-renders, and reports the outcome via
+   *  toast. Leaves STATE untouched (and any open modal open) on failure, so the user can
+   *  fix the input and retry. onSuccess (optional) runs after the reload+render, e.g. to
+   *  re-open a drawer with fresh data. */
+  function mutate(promiseFn, successMsg, onSuccess){
+    return promiseFn().then(function(result){
+      return loadState().then(function(){
+        render();
+        if(onSuccess) onSuccess(result);
+        if(successMsg) toast(successMsg);
+        return result;
+      });
+    }).catch(function(err){ toast(err.message, true); throw err; });
+  }
+
+  /* ---------------- Helpers ---------------- */
+  function byId(list,id){ for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i]; } return null; }
+  function staffById(id){ return byId(STATE.staff,id); }
+  function clientById(id){ return byId(STATE.clients,id); }
+  function taskById(id){ return byId(STATE.tasks,id); }
+  function currentUser(){ return STATE.me; }
+  function initials(name){ return String(name||"").split(" ").map(function(p){return p[0]||"";}).slice(0,2).join("").toUpperCase(); }
+  function dateOnly(d){
+    if(!d) return null;
+    var s = String(d);
+    var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : s.slice(0,10);
+  }
+  function fmtDate(d){
+    var s = dateOnly(d);
+    if(!s) return "—";
+    var dt = new Date(s+"T00:00:00");
+    if(isNaN(dt)) return String(d);
+    return dt.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  }
+  function daysBetween(a,b){
+    var sa = dateOnly(a); if(!sa) return 0;
+    var A = new Date(sa+"T00:00:00");
+    var sb = b ? dateOnly(b) : null;
+    var B = sb ? new Date(sb+"T00:00:00") : new Date();
+    return Math.round((B-A)/86400000);
+  }
+  function todayISO(){ var d=new Date(); return d.toISOString().slice(0,10); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function roleLabel(r){ return r==="partner"?"Partner":r==="hr"?"HR":"Staff"; }
+  function toast(msg, isError){
+    var stack=document.getElementById("toast-stack");
+    var el=document.createElement("div"); el.className="toast"+(isError?" toast-err":""); el.textContent=msg;
+    stack.appendChild(el);
+    setTimeout(function(){ el.remove(); }, isError?4600:3200);
+  }
+
+  var CONSENT_META = {
+    draft:{ label:"Draft", chip:"chip-neutral" },
+    sent:{ label:"Sent", chip:"chip-info" },
+    awaiting:{ label:"Awaiting reply", chip:"chip-warn" },
+    received:{ label:"Received", chip:"chip-good" },
+    needs_renewal:{ label:"Needs renewal", chip:"chip-crit" },
+    not_applicable:{ label:"Not applicable", chip:"chip-neutral" }
+  };
+  var TASK_META = {
+    pending:{ label:"Pending", chip:"chip-neutral" },
+    in_progress:{ label:"In progress", chip:"chip-info" },
+    blocked:{ label:"Blocked", chip:"chip-crit" },
+    completed:{ label:"Completed", chip:"chip-good" }
+  };
+  var PRIORITY_META = {
+    low:{ label:"Low", color:"var(--info)" },
+    medium:{ label:"Medium", color:"var(--warn)" },
+    high:{ label:"High", color:"var(--crit)" }
+  };
+  var BILLING_META = {
+    not_billed:{ label:"Not billed", chip:"chip-neutral" },
+    invoiced:{ label:"Invoiced", chip:"chip-good" }
+  };
+
+
+function activateLoginForm() {
+  const form = document.getElementById('login-form');
+
+  if (!form || form.dataset.loginInitialized === 'true') return;
+
+  form.dataset.loginInitialized = 'true';
+
+  const emailInput = document.getElementById('li-email');
+  const passwordInput = document.getElementById('li-pass');
+  const submitButton = document.getElementById('login-submit');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+
+    let errorElement = document.getElementById('login-error');
+
+    if (!errorElement) {
+      errorElement = document.createElement('p');
+      errorElement.id = 'login-error';
+      errorElement.setAttribute('role', 'alert');
+      errorElement.style.color = '#b42318';
+      errorElement.style.marginTop = '12px';
+      form.appendChild(errorElement);
+    }
+
+    errorElement.textContent = '';
+    submitButton.disabled = true;
+    submitButton.textContent = 'Signing in...';
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to sign in.');
+      }
+
+      if (!data.user) {
+        throw new Error('Login succeeded, but the user response is missing.');
+      }
+
+      // A first-login password change may be mandatory.
+      if (data.user.mustChangePassword) {
+        window.location.assign('/change-password');
+        return;
+      }
+
+      // Replace with your actual dashboard route if different.
+      window.location.assign('/dashboard');
+    } catch (error) {
+      errorElement.textContent =
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong. Please try again.';
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Sign in';
+    }
+  });
+}
+
+activateLoginForm();
+
+
+  function chip(meta,key){ var m=meta[key]||{label:key,chip:"chip-neutral"}; return '<span class="chip '+m.chip+'">'+esc(m.label)+'</span>'; }
+
+  /* ---------------- Router / view state ---------------- */
+  var ui = { view:"dashboard", clientFilter:"all", clientSearch:"", taskFilter:"all", billingFilter:"all" };
+
+  function nav(view){
+    ui.view = view;
+    render();
+    if(view==="integrations"){ refreshZohoConfigured().then(render); }
+  }
+
+  /* ---------------- Root render ---------------- */
+  function render(){
+    var root = document.getElementById("root");
+    if(!STATE){ root.innerHTML = renderLogin(); bindLogin(); return; }
+    if(STATE.me && STATE.me.mustChangePassword){ root.innerHTML = renderForcedPasswordChange(); bindForcedPasswordChange(); return; }
+    root.innerHTML = renderShell();
+    bindShell();
+  }
+
+  /* ================= LOGIN VIEW ================= */
+  function renderLogin(){
+    return ''+
+    '<div class="login-wrap">'+
+      '<div class="login-card">'+
+        '<div class="login-aside">'+
+          '<div>'+
+            '<div style="display:flex;align-items:center;gap:10px;">'+
+              '<div class="brand-mark">'+LOGO_MARK+'</div>'+
+              '<div><div style="font-family:\'Libre Franklin\',sans-serif;font-weight:800;font-size:17px;line-height:1.25;">'+esc(FIRM.name)+'</div><div style="font-size:10.5px;color:#9FAFA6;letter-spacing:.05em;text-transform:uppercase;">'+esc(FIRM.tagline)+'</div></div>'+
+            '</div>'+
+            '<h2>One workspace for client consent and firm work.</h2>'+
+            '<p>Track every client\'s Data Protection Act consent letter, see who owes what filing, and assign work across the team — without another spreadsheet.</p>'+
+          '</div>'+
+          '<div style="font-size:11.5px;color:#9FAFA6;">Filewise Practice Suite</div>'+
+        '</div>'+
+        '<div class="login-form-side">'+
+          '<h1>Sign in</h1>'+
+          '<p class="lede">Use the work email and password set up for you by a Partner or HR.</p>'+
+          '<form id="login-form">'+
+            '<div class="field"><label for="li-email">Work email</label><input type="email" id="li-email" placeholder="you@firm.example" autocomplete="username" required /></div>'+
+            '<div class="field"><label for="li-pass">Password</label><input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password" required /></div>'+
+            '<button class="btn btn-primary" type="submit" id="login-submit" style="width:100%;">Sign in</button>'+
+          '</form>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+  function bindLogin(){
+    document.getElementById("login-form").addEventListener("submit", function(e){
+      e.preventDefault();
+      var email = document.getElementById("li-email").value.trim();
+      var password = document.getElementById("li-pass").value;
+      var btn = document.getElementById("login-submit");
+      btn.disabled = true; btn.textContent = "Signing in…";
+      api("POST","/auth/login", { email: email, password: password }).then(function(){
+        return loadState();
+      }).then(function(){
+        return refreshZohoConfigured();
+      }).then(function(){
+        render();
+      }).catch(function(err){
+        toast(err.message, true);
+        btn.disabled = false; btn.textContent = "Sign in";
+      });
+    });
+  }
+  function signOut(){
+    api("POST","/auth/logout").catch(function(){}).then(function(){
+      STATE = null; ui.view="dashboard"; render();
+    });
+  }
+
+  /* ================= FORCED PASSWORD CHANGE ================= */
+  function renderForcedPasswordChange(){
+    return ''+
+    '<div class="login-wrap"><div class="login-card" style="grid-template-columns:1fr;max-width:440px;">'+
+      '<div class="login-form-side">'+
+        '<h1>Set a new password</h1>'+
+        '<p class="lede">This account was created with a temporary password. Choose a new one to continue into Filewise.</p>'+
+        '<form id="fpc-form">'+
+          '<div class="field"><label for="fpc-new">New password</label><input type="password" id="fpc-new" autocomplete="new-password" required minlength="8" /></div>'+
+          '<div class="field"><label for="fpc-confirm">Confirm new password</label><input type="password" id="fpc-confirm" autocomplete="new-password" required minlength="8" /></div>'+
+          '<button class="btn btn-primary" type="submit" id="fpc-submit" style="width:100%;">Set password and continue</button>'+
+        '</form>'+
+      '</div>'+
+    '</div></div>';
+  }
+  function bindForcedPasswordChange(){
+    document.getElementById("fpc-form").addEventListener("submit", function(e){
+      e.preventDefault();
+      var np = document.getElementById("fpc-new").value;
+      var cf = document.getElementById("fpc-confirm").value;
+      if(np.length<8){ toast("New password must be at least 8 characters.", true); return; }
+      if(np!==cf){ toast("Passwords don't match.", true); return; }
+      var btn = document.getElementById("fpc-submit");
+      btn.disabled = true; btn.textContent = "Saving…";
+      api("POST","/auth/change-password", { newPassword: np }).then(function(){
+        return loadState();
+      }).then(function(){
+        render();
+        toast("Password set. Welcome to Filewise.");
+      }).catch(function(err){
+        toast(err.message, true);
+        btn.disabled = false; btn.textContent = "Set password and continue";
+      });
+    });
+  }
+
+  /* ================= CHANGE PASSWORD (voluntary) ================= */
+  function openChangePasswordModal(){
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov"><div class="modal">'+
+      '<div class="panel-head"><h3>Change password</h3><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="field"><label>Current password</label><input type="password" id="cp-current" autocomplete="current-password" /></div>'+
+        '<div class="field"><label>New password</label><input type="password" id="cp-new" autocomplete="new-password" /></div>'+
+        '<div class="field"><label>Confirm new password</label><input type="password" id="cp-confirm" autocomplete="new-password" /></div>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn" id="ov-cancel">Cancel</button><button class="btn btn-primary" id="ov-save">Update password</button></div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov-cancel").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    document.getElementById("ov-save").addEventListener("click", function(){
+      var current = document.getElementById("cp-current").value;
+      var np = document.getElementById("cp-new").value;
+      var cf = document.getElementById("cp-confirm").value;
+      if(np.length<8){ toast("New password must be at least 8 characters.", true); return; }
+      if(np!==cf){ toast("Passwords don't match.", true); return; }
+      api("POST","/auth/change-password", { currentPassword: current, newPassword: np }).then(function(){
+        closeOverlay();
+        toast("Password updated.");
+      }).catch(function(err){ toast(err.message, true); });
+    });
+  }
+
+  /* ================= SHELL ================= */
+  function navItems(role){
+    var items = [
+      { id:"dashboard", label:"Dashboard", icon:ICONS.dashboard },
+      { id:"clients", label:"Clients", icon:ICONS.clients },
+      { id:"consent", label:"Consent tracker", icon:ICONS.consent },
+      { id:"tasks", label:"Tasks", icon:ICONS.tasks }
+    ];
+    if(role==="partner" || role==="hr") items.push({ id:"billing", label:"Billing", icon:ICONS.billing });
+    if(role==="partner" || role==="hr") items.push({ id:"services", label:"Services", icon:ICONS.services });
+    if(role==="partner" || role==="hr") items.push({ id:"staff", label:"Staff & logins", icon:ICONS.staff });
+    items.push({ id:"integrations", label:"Integrations", icon:ICONS.integrations });
+    return items;
+  }
+
+  function renderShell(){
+    var u = currentUser();
+    var items = navItems(u.role);
+    return ''+
+    '<div class="app-shell">'+
+      '<aside class="sidebar">'+
+        '<div class="brand"><div class="brand-mark">'+LOGO_MARK+'</div><div><div class="brand-name">'+esc(FIRM.name)+'</div><div class="brand-tag">'+esc(FIRM.tagline)+' · Filewise</div></div></div>'+
+        '<nav class="nav">'+
+          items.map(function(it){ return '<button class="nav-item'+(ui.view===it.id?' active':'')+'" data-nav="'+it.id+'">'+it.icon+'<span>'+it.label+'</span></button>'; }).join("")+
+        '</nav>'+
+        '<div class="sidebar-foot">'+
+          '<div class="user-card">'+
+            '<div class="avatar">'+esc(initials(u.name))+'</div>'+
+            '<div><div class="user-card-name">'+esc(u.name)+'</div><span class="role-badge role-'+u.role+'">'+esc(roleLabel(u.role))+'</span></div>'+
+          '</div>'+
+          '<button class="link-btn" id="btn-change-pw">Change password</button>'+
+          '<button class="link-btn" id="btn-signout">Sign out</button>'+
+        '</div>'+
+      '</aside>'+
+      '<div class="main">'+
+        renderPage(u)+
+      '</div>'+
+    '</div>';
+  }
+
+  function bindShell(){
+    document.querySelectorAll("[data-nav]").forEach(function(btn){
+      btn.addEventListener("click", function(){ nav(btn.getAttribute("data-nav")); });
+    });
+    var so = document.getElementById("btn-signout"); if(so) so.addEventListener("click", signOut);
+    var cp = document.getElementById("btn-change-pw"); if(cp) cp.addEventListener("click", openChangePasswordModal);
+    bindPage(currentUser());
+  }
+
+  /* ================= PAGE DISPATCH ================= */
+  function renderPage(u){
+    switch(ui.view){
+      case "clients": return pageClients(u);
+      case "consent": return pageConsent(u);
+      case "tasks": return pageTasks(u);
+      case "billing": return (u.role==="partner"||u.role==="hr") ? pageBilling(u) : pageDashboard(u);
+      case "services": return (u.role==="partner"||u.role==="hr") ? pageServices(u) : pageDashboard(u);
+      case "staff": return (u.role==="partner"||u.role==="hr") ? pageStaff(u) : pageDashboard(u);
+      case "integrations": return pageIntegrations(u);
+      default: return pageDashboard(u);
+    }
+  }
+  function bindPage(u){
+    switch(ui.view){
+      case "clients": return bindClients(u);
+      case "consent": return bindConsent(u);
+      case "tasks": return bindTasks(u);
+      case "billing": if(u.role==="partner"||u.role==="hr") return bindBilling(u); return;
+      case "services": if(u.role==="partner"||u.role==="hr") return bindServices(u); return;
+      case "staff": if(u.role==="partner"||u.role==="hr") return bindStaff(u); return;
+      case "integrations": return bindIntegrations(u);
+      default: return bindDashboard(u);
+    }
+  }
+
+  /* ================= DASHBOARD ================= */
+  function pageDashboard(u){
+    var isLead = u.role==="partner" || u.role==="hr";
+    var totalClients = STATE.clients.length;
+    var received = STATE.clients.filter(function(c){ return c.consent.status==="received"; }).length;
+    var notApplicable = STATE.clients.filter(function(c){ return c.consent.status==="not_applicable"; }).length;
+    var outstanding = STATE.clients.filter(function(c){ return c.consent.status==="sent"||c.consent.status==="awaiting"||c.consent.status==="needs_renewal"; }).length;
+    var myTasks = STATE.tasks.filter(function(t){ return t.assignedTo===u.id; });
+    var openTasks = STATE.tasks.filter(function(t){ return t.status!=="completed"; });
+    var myOpen = myTasks.filter(function(t){ return t.status!=="completed"; });
+    var activeStaff = STATE.staff.filter(function(s){ return s.role==="staff" && s.status==="active"; }).length;
+    var unbilledCompleted = STATE.tasks.filter(function(t){ return t.status==="completed" && t.billing.status==="not_billed"; }).length;
+
+    var tiles = isLead ? [
+      { label:"Total clients", value:totalClients, sub:received+" received · "+notApplicable+" not applicable" },
+      { label:"Consent outstanding", value:outstanding, sub:"sent, awaiting or due for renewal" },
+      { label:"Open tasks", value:openTasks.length, sub:STATE.tasks.filter(function(t){return t.status==="blocked";}).length+" blocked" },
+      { label:"Active staff", value:activeStaff, sub:"available for assignment" },
+      { label:"Unbilled (completed)", value:unbilledCompleted, sub:"completed tasks awaiting an invoice" }
+    ] : [
+      { label:"My open tasks", value:myOpen.length, sub:myTasks.filter(function(t){return t.status==="blocked";}).length+" blocked" },
+      { label:"Completed this cycle", value:myTasks.filter(function(t){return t.status==="completed";}).length, sub:"nice work" },
+      { label:"Clients I support", value:(function(){ var set={}; STATE.clients.forEach(function(c){ if(c.rm===u.id) set[c.id]=1; }); return Object.keys(set).length; })(), sub:"as relationship contact" }
+    ];
+
+    var activity = buildActivity().slice(0,8);
+
+    return ''+
+    '<div class="topbar"><div><h1>Welcome back, '+esc((u.name||"").split(" ")[0])+'</h1><p>'+ (isLead? "Here's how the practice is tracking across clients, consent and staff work." : "Here's what's on your plate right now.") +'</p></div></div>'+
+    '<div class="content">'+
+      '<div class="stat-grid">'+ tiles.map(function(t){ return '<div class="stat-tile"><div class="stat-label">'+esc(t.label)+'</div><div class="stat-value mono">'+t.value+'</div><div class="stat-sub">'+esc(t.sub)+'</div></div>'; }).join("") +'</div>'+
+      '<div class="card"><div class="card-pad">'+
+        '<h3 class="section-title">Recent activity</h3><p class="section-sub">Consent updates and task changes across the firm.</p>'+
+        '<div class="divider"></div>'+
+        (activity.length? '<div class="timeline">'+activity.map(function(a){ return '<div class="timeline-item"><div class="timeline-dot" style="background:'+a.color+';"></div><div class="timeline-body"><div class="t-title">'+a.text+'</div><div class="t-meta">'+fmtDate(a.date)+'</div></div></div>'; }).join("")+'</div>'
+          : '<div class="empty-state">No activity yet.</div>')+
+      '</div></div>'+
+    '</div>';
+  }
+  function buildActivity(){
+    var items=[];
+    STATE.clients.forEach(function(c){
+      if(c.consent.dateSent) items.push({ date:c.consent.dateSent, color:"var(--info)", text:"Consent letter sent to <strong>"+esc(c.name)+"</strong>" });
+      if(c.consent.dateReceived) items.push({ date:c.consent.dateReceived, color:"var(--good)", text:"Signed consent received from <strong>"+esc(c.name)+"</strong> ("+esc(c.consent.method||"")+")" });
+    });
+    STATE.tasks.forEach(function(t){
+      (t.notes||[]).forEach(function(n){ items.push({ date:n.at, color:"var(--accent)", text:esc(n.by)+" updated <strong>"+esc(t.title)+"</strong>: "+esc(n.text) }); });
+    });
+    items.sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    return items;
+  }
+  function bindDashboard(){}
+
+  /* ================= CLIENTS ================= */
+  function filteredClients(){
+    return STATE.clients.filter(function(c){
+      if(ui.clientFilter!=="all" && c.consent.status!==ui.clientFilter) return false;
+      if(ui.clientSearch){
+        var q=ui.clientSearch.toLowerCase();
+        if(c.name.toLowerCase().indexOf(q)===-1 && (c.pan||"").toLowerCase().indexOf(q)===-1) return false;
+      }
+      return true; // server already scopes staff to their own RM clients
+    });
+  }
+  function pageClients(u){
+    var canEdit = u.role==="partner";
+    var list = filteredClients();
+    var filters = [["all","All"],["draft","Draft"],["sent","Sent"],["awaiting","Awaiting"],["received","Received"],["needs_renewal","Needs renewal"],["not_applicable","Not applicable"]];
+    return ''+
+    '<div class="topbar"><div><h1>Clients</h1><p>Client register with services on file and Data Protection Act consent status.</p></div>'+
+      (canEdit? '<button class="btn btn-primary" id="btn-new-client">+ New client</button>' : '')+
+    '</div>'+
+    '<div class="content">'+
+      '<div class="toolbar">'+
+        '<input class="search-input" type="text" id="client-search" placeholder="Search name or PAN…" value="'+esc(ui.clientSearch)+'" />'+
+        '<div class="pill-filter">'+ filters.map(function(f){ return '<button data-filter="'+f[0]+'" class="'+(ui.clientFilter===f[0]?"active":"")+'">'+f[1]+'</button>'; }).join("") +'</div>'+
+        '<div class="spacer"></div>'+
+        '<span class="section-sub">'+list.length+' of '+STATE.clients.length+' clients</span>'+
+      '</div>'+
+      '<div class="table-wrap"><table><thead><tr><th>Client</th><th>Constitution</th><th>Services</th><th>Relationship mgr.</th><th>Consent</th></tr></thead><tbody>'+
+        (list.length ? list.map(function(c){
+          return '<tr class="row-click" data-client="'+c.id+'">'+
+            '<td><div class="cell-name">'+esc(c.name)+'</div><div class="cell-sub mono">'+esc(c.pan)+'</div></td>'+
+            '<td>'+esc(c.constitution)+'</td>'+
+            '<td>'+c.services.map(function(s){return '<span class="svc-chip">'+esc(s)+'</span>';}).join(" ")+'</td>'+
+            '<td>'+ (c.rmName? esc(c.rmName): "—") +'</td>'+
+            '<td>'+chip(CONSENT_META,c.consent.status)+'</td>'+
+          '</tr>';
+        }).join("") : '<tr><td colspan="5"><div class="empty-state"><strong>No clients match</strong>Try a different search or filter.</div></td></tr>')+
+      '</tbody></table></div>'+
+    '</div>';
+  }
+  function bindClients(u){
+    document.getElementById("client-search").addEventListener("input", function(e){ ui.clientSearch=e.target.value; render(); });
+    document.querySelectorAll("[data-filter]").forEach(function(b){ b.addEventListener("click", function(){ ui.clientFilter=b.getAttribute("data-filter"); render(); }); });
+    document.querySelectorAll("[data-client]").forEach(function(row){ row.addEventListener("click", function(){ openClientDrawer(row.getAttribute("data-client")); }); });
+    var nb=document.getElementById("btn-new-client"); if(nb) nb.addEventListener("click", openNewClientModal);
+  }
+
+  function openClientDrawer(cid){
+    var c = clientById(cid); if(!c) return;
+    var u=currentUser();
+    var canAct = u.role==="partner";
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay" id="ov"><div class="drawer">'+
+      '<div class="panel-head"><div><h3>'+esc(c.name)+'</h3><div class="section-sub">'+esc(c.constitution)+'</div></div><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="detail-grid">'+
+          '<div class="detail-item"><div class="k">PAN</div><div class="v mono">'+esc(c.pan)+'</div></div>'+
+          '<div class="detail-item"><div class="k">GSTIN</div><div class="v mono">'+esc(c.gstin||"—")+'</div></div>'+
+          '<div class="detail-item"><div class="k">Email</div><div class="v">'+esc(c.email)+'</div></div>'+
+          '<div class="detail-item"><div class="k">Phone</div><div class="v">'+esc(c.phone)+'</div></div>'+
+          '<div class="detail-item"><div class="k">Relationship manager</div><div class="v">'+(c.rmName?esc(c.rmName):"—")+'</div></div>'+
+          '<div class="detail-item"><div class="k">Services</div><div class="v">'+c.services.join(", ")+'</div></div>'+
+        '</div>'+
+        '<div class="divider"></div>'+
+        '<h4 style="font-size:13.5px;">Data Protection Act consent</h4>'+
+        '<div style="margin:8px 0;">'+chip(CONSENT_META,c.consent.status)+'</div>'+
+        (c.consent.status==="not_applicable"?
+          '<p class="section-sub">This engagement doesn\'t currently require a Data Protection Act consent letter.</p>'+
+          (canAct? '<button class="btn btn-sm" style="margin-top:8px;" data-act="applicable">Mark as applicable</button>' : '')
+        : ''+
+          '<div class="detail-grid">'+
+            '<div class="detail-item"><div class="k">Sent</div><div class="v">'+fmtDate(c.consent.dateSent)+'</div></div>'+
+            '<div class="detail-item"><div class="k">Received</div><div class="v">'+fmtDate(c.consent.dateReceived)+'</div></div>'+
+          '</div>'+
+          (c.consent.method? '<div class="callout" style="margin-top:6px;">Confirmed via: '+esc(c.consent.method)+'</div>' : '')+
+          (canAct? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">'+
+              (c.consent.status!=="received" && c.consent.status!=="sent" ? '<button class="btn btn-sm" data-act="send">Mark letter sent</button>' : '')+
+              (c.consent.status==="sent" || c.consent.status==="awaiting" || c.consent.status==="needs_renewal" ? '<button class="btn btn-sm btn-primary" data-act="receive">Log confirmation received</button>' : '')+
+              '<button class="btn btn-sm btn-ghost" data-act="notapplicable">Mark as not applicable</button>'+
+            '</div>' : '')
+        )+
+        (c.notes? '<div class="callout" style="margin-top:14px;"><strong>Notes:</strong> '+esc(c.notes)+'</div>' : '')+
+        '<div class="divider"></div>'+
+        '<h4 style="font-size:13.5px;">Linked tasks</h4>'+
+        (function(){
+          var ts = STATE.tasks.filter(function(t){ return t.client===c.id; });
+          if(!ts.length) return '<div class="empty-state" style="padding:16px 0;">No tasks linked yet.</div>';
+          return '<div class="timeline" style="margin-top:10px;">'+ts.map(function(t){
+            return '<div class="timeline-item"><div class="timeline-dot" style="background:var(--accent);"></div><div class="timeline-body"><div class="t-title">'+esc(t.title)+' '+chip(TASK_META,t.status)+'</div><div class="t-meta">Assigned to '+esc(t.assignedToName||"—")+' · due '+fmtDate(t.due)+'</div></div></div>';
+          }).join("")+'</div>';
+        })()+
+      '</div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    var sendBtn = overlay.querySelector('[data-act="send"]');
+    if(sendBtn) sendBtn.addEventListener("click", function(){
+      mutate(function(){ return api("PATCH","/clients/"+cid+"/consent", {action:"send"}); },
+        "Marked consent letter as sent to "+c.name+".", function(){ openClientDrawer(cid); });
+    });
+    var recvBtn = overlay.querySelector('[data-act="receive"]');
+    if(recvBtn) recvBtn.addEventListener("click", function(){
+      var method = prompt("How was the signed confirmation received? (e.g. Signed scan via email, Physical copy)","Signed scan via email");
+      if(method===null) return;
+      mutate(function(){ return api("PATCH","/clients/"+cid+"/consent", {action:"receive", method: method||"Confirmed"}); },
+        "Logged consent confirmation for "+c.name+".", function(){ openClientDrawer(cid); });
+    });
+    var naBtn = overlay.querySelector('[data-act="notapplicable"]');
+    if(naBtn) naBtn.addEventListener("click", function(){
+      mutate(function(){ return api("PATCH","/clients/"+cid+"/consent", {action:"notapplicable"}); },
+        c.name+" marked as not applicable for consent tracking.", function(){ openClientDrawer(cid); });
+    });
+    var appBtn = overlay.querySelector('[data-act="applicable"]');
+    if(appBtn) appBtn.addEventListener("click", function(){
+      mutate(function(){ return api("PATCH","/clients/"+cid+"/consent", {action:"applicable"}); },
+        c.name+" marked as applicable — consent letter now needed.", function(){ openClientDrawer(cid); });
+    });
+  }
+  function closeOverlay(){ document.getElementById("overlay-root").innerHTML=""; }
+
+  function openNewClientModal(){
+    var overlay = document.getElementById("overlay-root");
+    var staffOpts = STATE.staff.filter(function(s){return s.status==="active";});
+    var picked = [];
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov"><div class="modal">'+
+      '<div class="panel-head"><h3>New client</h3><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="field"><label>Client / entity name</label><input type="text" id="f-name" placeholder="e.g. Meridian Foods Pvt Ltd" required /></div>'+
+        '<div class="field-row">'+
+          '<div class="field"><label>Constitution</label><select id="f-constitution"><option>Individual</option><option>Proprietorship</option><option>Partnership Firm</option><option>LLP</option><option>Private Limited Company</option><option>Trust</option></select></div>'+
+          '<div class="field"><label>PAN</label><input type="text" id="f-pan" placeholder="ABCDE1234F" /></div>'+
+        '</div>'+
+        '<div class="field-row">'+
+          '<div class="field"><label>GSTIN (optional)</label><input type="text" id="f-gstin" /></div>'+
+          '<div class="field"><label>Relationship manager</label><select id="f-rm">'+staffOpts.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>';}).join("")+'</select></div>'+
+        '</div>'+
+        '<div class="field-row">'+
+          '<div class="field"><label>Email</label><input type="email" id="f-email" /></div>'+
+          '<div class="field"><label>Phone</label><input type="tel" id="f-phone" /></div>'+
+        '</div>'+
+        '<div id="f-service-wrap"></div>'+
+        '<div class="field"><label>Data Protection Act consent</label><select id="f-consent-applicable">'+
+          '<option value="yes">Applicable — this engagement needs a consent letter</option>'+
+          '<option value="no">Not applicable — this engagement doesn\'t collect personal data</option>'+
+        '</select></div>'+
+        '<div class="field"><label>Notes</label><textarea id="f-notes"></textarea></div>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn" id="ov-cancel">Cancel</button><button class="btn btn-primary" id="ov-save">Add client</button></div>'+
+    '</div></div>';
+
+    function renderServiceWrap(){
+      var wrap = document.getElementById("f-service-wrap");
+      if(!wrap) return;
+      var available = STATE.services.filter(function(s){ return picked.indexOf(s)===-1; });
+      wrap.innerHTML = ''+
+        '<div class="field"><label>Services</label>'+
+          '<div style="display:flex;gap:8px;">'+
+            '<select id="f-service-select" style="flex:1;"'+(available.length? '' : ' disabled')+'>'+
+              (available.length? available.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join("") : '<option>All services added</option>')+
+            '</select>'+
+            '<button type="button" class="btn btn-sm" id="f-service-add"'+(available.length? '' : ' disabled')+'>+ Add</button>'+
+          '</div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">'+
+            (picked.length? picked.map(function(s){return '<span class="svc-chip svc-chip-removable">'+esc(s)+' <button type="button" class="svc-remove" data-remove-svc="'+esc(s)+'" aria-label="Remove '+esc(s)+'">×</button></span>';}).join("") : '<span class="section-sub">No services selected yet — pick from the dropdown above. Need a new one? Add it under Services in the sidebar first.</span>')+
+          '</div>'+
+        '</div>';
+      var addBtn = document.getElementById("f-service-add");
+      if(addBtn) addBtn.addEventListener("click", function(){
+        var sel = document.getElementById("f-service-select");
+        if(!sel || !sel.value || available.indexOf(sel.value)===-1) return;
+        if(sel.value===OTHER_SERVICE_LABEL){
+          var specific = prompt("Please specify the other service:");
+          if(specific===null) return;
+          specific = specific.trim();
+          if(!specific) return;
+          var label = "Other: "+specific;
+          if(picked.indexOf(label)===-1) picked.push(label);
+        } else {
+          picked.push(sel.value);
+        }
+        renderServiceWrap();
+      });
+      wrap.querySelectorAll("[data-remove-svc]").forEach(function(b){
+        b.addEventListener("click", function(){ picked = picked.filter(function(x){return x!==b.getAttribute("data-remove-svc");}); renderServiceWrap(); });
+      });
+    }
+    renderServiceWrap();
+
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov-cancel").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    document.getElementById("ov-save").addEventListener("click", function(){
+      var name = document.getElementById("f-name").value.trim();
+      if(!name){ toast("Client name is required.", true); return; }
+      var saveBtn = document.getElementById("ov-save");
+      var payload = {
+        name:name,
+        constitution:document.getElementById("f-constitution").value,
+        pan:document.getElementById("f-pan").value.trim().toUpperCase(),
+        gstin:document.getElementById("f-gstin").value.trim().toUpperCase(),
+        email:document.getElementById("f-email").value.trim(),
+        phone:document.getElementById("f-phone").value.trim(),
+        services:picked.slice(),
+        rm:document.getElementById("f-rm").value || null,
+        consentApplicable: document.getElementById("f-consent-applicable").value!=="no",
+        notes:document.getElementById("f-notes").value.trim()
+      };
+      saveBtn.disabled = true;
+      api("POST","/clients", payload).then(function(){
+        return loadState();
+      }).then(function(){
+        closeOverlay(); render(); toast("Added "+name+" to the client register.");
+      }).catch(function(err){
+        saveBtn.disabled = false;
+        toast(err.message, true);
+      });
+    });
+  }
+
+  /* ================= SERVICES CATALOG ================= */
+  function pageServices(u){
+    var canEdit = u.role==="partner" || u.role==="hr";
+    return ''+
+    '<div class="topbar"><div><h1>Services</h1><p>The service catalog used when adding a client. Add what your firm offers, retire what it doesn\'t.</p></div></div>'+
+    '<div class="content">'+
+      (canEdit? ''+
+        '<div class="card"><div class="card-pad">'+
+          '<div class="field" style="margin-bottom:4px;"><label>Add a service</label>'+
+            '<div style="display:flex;gap:8px;">'+
+              '<input type="text" id="svc-new" placeholder="e.g. Statutory Audit" style="flex:1;" />'+
+              '<button class="btn btn-primary btn-sm" id="svc-add">Add</button>'+
+            '</div>'+
+          '</div>'+
+          '<div class="divider"></div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;">'+
+            (STATE.services.length? STATE.services.map(function(s){
+              var count = STATE.clients.filter(function(c){return c.services.indexOf(s)!==-1;}).length;
+              return '<span class="svc-chip svc-chip-removable" title="'+count+' client(s) using this">'+esc(s)+' <button type="button" class="svc-remove" data-svc-del="'+esc(s)+'" aria-label="Remove '+esc(s)+'">×</button></span>';
+            }).join("") : '<span class="section-sub">No services in the catalog yet.</span>')+
+          '</div>'+
+        '</div></div>'
+        : '<div class="callout">Only Partner or HR can manage the service catalog.</div>')+
+    '</div>';
+  }
+  function bindServices(u){
+    var canEdit = u.role==="partner" || u.role==="hr";
+    if(!canEdit) return;
+    var input = document.getElementById("svc-new");
+    function addService(){
+      var v = input.value.trim();
+      if(!v) return;
+      mutate(function(){ return api("POST","/services", {label:v}); }, 'Added "'+v+'" to the service list.');
+    }
+    var addBtn = document.getElementById("svc-add");
+    if(addBtn) addBtn.addEventListener("click", addService);
+    if(input) input.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); addService(); } });
+    document.querySelectorAll("[data-svc-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var s = b.getAttribute("data-svc-del");
+        var count = STATE.clients.filter(function(c){return c.services.indexOf(s)!==-1;}).length;
+        var msg = count? 'Remove "'+s+'"? It\'s currently used by '+count+' client(s) — it will be removed from their records too.' : 'Remove "'+s+'" from the service list?';
+        if(!confirm(msg)) return;
+        mutate(function(){ return api("DELETE","/services/"+encodeURIComponent(s)); }, 'Removed "'+s+'".');
+      });
+    });
+  }
+
+  /* ================= CONSENT TRACKER ================= */
+  function pageConsent(u){
+    var canAct = u.role==="partner";
+    var filters = [["all","All"],["draft","Draft"],["sent","Sent"],["awaiting","Awaiting"],["received","Received"],["needs_renewal","Needs renewal"],["not_applicable","Not applicable"]];
+    var list = STATE.clients.filter(function(c){ return ui.clientFilter==="all" || c.consent.status===ui.clientFilter; });
+    return ''+
+    '<div class="topbar"><div><h1>Consent tracker</h1><p>Data Protection Act consent letters issued to clients, and confirmations logged back. Not every engagement needs one — mark those as not applicable.</p></div></div>'+
+    '<div class="content">'+
+      (!canAct? '<div class="callout" style="margin-bottom:16px;">You have read-only access to the consent tracker. Ask a Partner to update a status.</div>':'')+
+      '<div class="toolbar"><div class="pill-filter">'+filters.map(function(f){return '<button data-filter="'+f[0]+'" class="'+(ui.clientFilter===f[0]?"active":"")+'">'+f[1]+'</button>';}).join("")+'</div><div class="spacer"></div><span class="section-sub">'+list.length+' clients</span></div>'+
+      '<div class="table-wrap"><table><thead><tr><th>Client</th><th>Status</th><th>Sent</th><th>Received</th><th>Days outstanding</th>'+(canAct?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
+      (list.length? list.map(function(c){
+        var outstanding = (c.consent.status==="sent"||c.consent.status==="awaiting") && c.consent.dateSent ? daysBetween(c.consent.dateSent) : null;
+        var isNA = c.consent.status==="not_applicable";
+        return '<tr>'+
+          '<td><div class="cell-name">'+esc(c.name)+'</div></td>'+
+          '<td>'+chip(CONSENT_META,c.consent.status)+'</td>'+
+          '<td>'+fmtDate(c.consent.dateSent)+'</td>'+
+          '<td>'+fmtDate(c.consent.dateReceived)+'</td>'+
+          '<td class="mono">'+(outstanding!==null? outstanding+"d" : "—")+'</td>'+
+          (canAct? '<td><div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+              (isNA? '<button class="btn btn-sm" data-act="applicable" data-id="'+c.id+'">Mark applicable</button>' : ''+
+                (c.consent.status!=="received" && c.consent.status!=="sent" ? '<button class="btn btn-sm" data-act="send" data-id="'+c.id+'">Mark sent</button>' : '')+
+                (c.consent.status==="sent"||c.consent.status==="awaiting"||c.consent.status==="needs_renewal" ? '<button class="btn btn-sm btn-primary" data-act="receive" data-id="'+c.id+'">Log confirmation</button>' : '')+
+                '<button class="btn btn-sm btn-ghost" data-act="notapplicable" data-id="'+c.id+'">N/A</button>'
+              )+
+            '</div></td>' : '')+
+        '</tr>';
+      }).join("") : '<tr><td colspan="6"><div class="empty-state">No clients in this status.</div></td></tr>')+
+      '</tbody></table></div>'+
+      '<div class="footer-note">Confirmations logged here manually, or automatically once Zoho Mail is connected (see Integrations) and a matching reply arrives.</div>'+
+    '</div>';
+  }
+  function bindConsent(u){
+    document.querySelectorAll("[data-filter]").forEach(function(b){ b.addEventListener("click", function(){ ui.clientFilter=b.getAttribute("data-filter"); render(); }); });
+    document.querySelectorAll('[data-act="send"]').forEach(function(b){ b.addEventListener("click", function(){
+      var c=clientById(b.getAttribute("data-id"));
+      mutate(function(){ return api("PATCH","/clients/"+c.id+"/consent", {action:"send"}); }, "Marked consent letter as sent to "+c.name+".");
+    });});
+    document.querySelectorAll('[data-act="receive"]').forEach(function(b){ b.addEventListener("click", function(){
+      var c=clientById(b.getAttribute("data-id"));
+      var method = prompt("How was the signed confirmation received?","Signed scan via email");
+      if(method===null) return;
+      mutate(function(){ return api("PATCH","/clients/"+c.id+"/consent", {action:"receive", method: method||"Confirmed"}); }, "Logged confirmation for "+c.name+".");
+    });});
+    document.querySelectorAll('[data-act="notapplicable"]').forEach(function(b){ b.addEventListener("click", function(){
+      var c=clientById(b.getAttribute("data-id"));
+      mutate(function(){ return api("PATCH","/clients/"+c.id+"/consent", {action:"notapplicable"}); }, c.name+" marked as not applicable.");
+    });});
+    document.querySelectorAll('[data-act="applicable"]').forEach(function(b){ b.addEventListener("click", function(){
+      var c=clientById(b.getAttribute("data-id"));
+      mutate(function(){ return api("PATCH","/clients/"+c.id+"/consent", {action:"applicable"}); }, c.name+" marked as applicable.");
+    });});
+  }
+
+  /* ================= TASKS ================= */
+  function visibleTasks(u){
+    return STATE.tasks.filter(function(t){
+      if(ui.taskFilter!=="all" && t.status!==ui.taskFilter) return false;
+      return true; // server already scopes staff to their own assigned tasks
+    });
+  }
+  function pageTasks(u){
+    var canAssign = u.role==="partner" || u.role==="hr";
+    var list = visibleTasks(u);
+    var filters=[["all","All"],["pending","Pending"],["in_progress","In progress"],["blocked","Blocked"],["completed","Completed"]];
+    return ''+
+    '<div class="topbar"><div><h1>'+(u.role==="staff"?"My tasks":"Tasks")+'</h1><p>'+(u.role==="staff"?"Work assigned to you. Update status as you go.":"Work assigned across the team.")+'</p></div>'+
+      (canAssign? '<button class="btn btn-primary" id="btn-new-task">+ New task</button>' : '')+
+    '</div>'+
+    '<div class="content">'+
+      '<div class="toolbar"><div class="pill-filter">'+filters.map(function(f){return '<button data-filter="'+f[0]+'" class="'+(ui.taskFilter===f[0]?"active":"")+'">'+f[1]+'</button>';}).join("")+'</div><div class="spacer"></div><span class="section-sub">'+list.length+' tasks</span></div>'+
+      '<div class="table-wrap"><table><thead><tr><th>Task</th><th>Client</th><th>Assigned to</th><th>Priority</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>'+
+      (list.length? list.map(function(t){
+        var canUpdate = u.role==="staff" ? t.assignedTo===u.id : true;
+        var pr = PRIORITY_META[t.priority];
+        return '<tr>'+
+          '<td><div class="cell-name">'+esc(t.title)+'</div><div class="cell-sub">by '+esc(t.assignedByName||"—")+'</div></td>'+
+          '<td>'+(t.clientName? esc(t.clientName): '—')+'</td>'+
+          '<td>'+esc(t.assignedToName||"—")+'</td>'+
+          '<td><span class="badge-dot" style="background:'+pr.color+';"></span>'+pr.label+'</td>'+
+          '<td class="mono">'+fmtDate(t.due)+'</td>'+
+          '<td>'+ (canUpdate? '<select class="task-status" data-id="'+t.id+'" style="width:auto;padding:4px 8px;">'+
+              Object.keys(TASK_META).map(function(k){ return '<option value="'+k+'"'+(t.status===k?" selected":"")+'>'+TASK_META[k].label+'</option>'; }).join("")+
+            '</select>' : chip(TASK_META,t.status))+
+          '</td>'+
+          '<td><div style="display:flex;gap:6px;"><button class="btn btn-sm" data-task-detail="'+t.id+'">Details</button>'+
+            (canAssign? '<button class="btn btn-sm" data-reassign="'+t.id+'">Reassign</button>' : '')+
+          '</div></td>'+
+        '</tr>';
+      }).join("") : '<tr><td colspan="7"><div class="empty-state"><strong>Nothing here</strong>No tasks match this filter.</div></td></tr>')+
+      '</tbody></table></div>'+
+    '</div>';
+  }
+  function bindTasks(u){
+    document.querySelectorAll("[data-filter]").forEach(function(b){ b.addEventListener("click", function(){ ui.taskFilter=b.getAttribute("data-filter"); render(); }); });
+    document.querySelectorAll(".task-status").forEach(function(sel){ sel.addEventListener("change", function(){
+      var t=taskById(sel.getAttribute("data-id"));
+      mutate(function(){ return api("PATCH","/tasks/"+t.id+"/status", {status:sel.value}); }, "Status updated: "+t.title);
+    });});
+    document.querySelectorAll("[data-task-detail]").forEach(function(b){ b.addEventListener("click", function(){ openTaskDrawer(b.getAttribute("data-task-detail"), u); }); });
+    document.querySelectorAll("[data-reassign]").forEach(function(b){ b.addEventListener("click", function(){ openReassignModal(b.getAttribute("data-reassign"), u); }); });
+    var nt=document.getElementById("btn-new-task"); if(nt) nt.addEventListener("click", function(){ openNewTaskModal(u); });
+  }
+  function openTaskDrawer(tid,u){
+    var t = taskById(tid); if(!t) return;
+    var canUpdate = u.role==="staff" ? t.assignedTo===u.id : true;
+    var canManage = u.role==="partner" || u.role==="hr";
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay" id="ov"><div class="drawer">'+
+      '<div class="panel-head"><div><h3>'+esc(t.title)+'</h3><div class="section-sub">'+(t.clientName?esc(t.clientName):"No client linked")+'</div></div><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="detail-grid">'+
+          '<div class="detail-item"><div class="k">Assigned to</div><div class="v">'+esc(t.assignedToName||"—")+'</div></div>'+
+          '<div class="detail-item"><div class="k">Assigned by</div><div class="v">'+esc(t.assignedByName||"—")+'</div></div>'+
+          '<div class="detail-item"><div class="k">Due</div><div class="v">'+fmtDate(t.due)+'</div></div>'+
+          '<div class="detail-item"><div class="k">Priority</div><div class="v">'+PRIORITY_META[t.priority].label+'</div></div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:10px;margin:10px 0;">'+chip(TASK_META,t.status)+
+          (canManage? '<button class="btn btn-sm" id="btn-reassign-task">Reassign</button>' : '')+
+        '</div>'+
+        (t.status==="completed" ? ''+
+          '<div class="divider"></div>'+
+          '<h4 style="font-size:13.5px;">Billing</h4>'+
+          '<div style="margin:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+chip(BILLING_META,t.billing.status)+
+            (t.billing.status==="invoiced"? '<span class="section-sub">Invoice '+esc(t.billing.invoiceNumber||"—")+' · '+fmtDate(t.billing.invoiceDate)+(t.billing.amount!=null? ' · ₹'+esc(t.billing.amount):'')+'</span>' : '')+
+          '</div>'+
+          (canManage? (t.billing.status==="not_billed"? '<button class="btn btn-sm btn-primary" id="btn-mark-invoiced">Mark invoiced</button>' : '<button class="btn btn-sm btn-ghost" id="btn-revert-billing">Revert to not billed</button>') : '')
+        : '')+
+        '<div class="divider"></div>'+
+        '<h4 style="font-size:13.5px;">Updates</h4>'+
+        (t.notes.length? '<div class="timeline" style="margin:10px 0;">'+t.notes.map(function(n){return '<div class="timeline-item"><div class="timeline-dot" style="background:var(--accent);"></div><div class="timeline-body"><div class="t-title">'+esc(n.text)+'</div><div class="t-meta">'+esc(n.by)+' · '+fmtDate(n.at)+'</div></div></div>';}).join("")+'</div>' : '<div class="empty-state" style="padding:14px 0;">No updates logged yet.</div>')+
+        (canUpdate? '<div class="field" style="margin-top:10px;"><label>Add an update</label><textarea id="note-text" placeholder="What changed?"></textarea><button class="btn btn-sm btn-primary" id="note-save" style="margin-top:8px;">Add update</button></div>' : '')+
+      '</div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    var ns = document.getElementById("note-save");
+    if(ns) ns.addEventListener("click", function(){
+      var text = document.getElementById("note-text").value.trim();
+      if(!text) return;
+      mutate(function(){ return api("POST","/tasks/"+tid+"/notes", {text:text}); }, null, function(){ openTaskDrawer(tid,u); });
+    });
+    var rb = document.getElementById("btn-reassign-task");
+    if(rb) rb.addEventListener("click", function(){ openReassignModal(tid, u, function(){ openTaskDrawer(tid,u); }); });
+    var mib = document.getElementById("btn-mark-invoiced");
+    if(mib) mib.addEventListener("click", function(){ openMarkInvoicedModal(tid, function(){ openTaskDrawer(tid,u); }); });
+    var rvb = document.getElementById("btn-revert-billing");
+    if(rvb) rvb.addEventListener("click", function(){
+      if(!confirm('Revert billing status for "'+t.title+'" back to not billed?')) return;
+      mutate(function(){ return api("PATCH","/tasks/"+tid+"/billing", {action:"uninvoice"}); },
+        "Reverted to not billed.", function(){ openTaskDrawer(tid,u); });
+    });
+  }
+
+  /* Reassign a task to someone else — e.g. it's stuck, or the assignee is on leave.
+     onDone (optional) re-opens whatever drawer triggered this once the reassignment is saved. */
+  function openReassignModal(tid,u,onDone){
+    var t = taskById(tid); if(!t) return;
+    var options = STATE.staff.filter(function(s){ return s.status==="active" && s.role==="staff" && s.id!==t.assignedTo; });
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov"><div class="modal">'+
+      '<div class="panel-head"><h3>Reassign task</h3><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="callout" style="margin-bottom:14px;"><strong>'+esc(t.title)+'</strong><br/>Currently assigned to '+esc(t.assignedToName||"—")+'.</div>'+
+        '<div class="field"><label>Reassign to</label><select id="f-newassignee">'+
+          (options.length? options.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>';}).join("") : '<option value="">No other active staff available</option>')+
+        '</select></div>'+
+        '<div class="field"><label>Reason (optional)</label><textarea id="f-reason" placeholder="e.g. On leave this week, task is stuck awaiting client documents…"></textarea></div>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn" id="ov-cancel">Cancel</button><button class="btn btn-primary" id="ov-save"'+(options.length? '':' disabled')+'>Reassign</button></div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov-cancel").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    var saveBtn = document.getElementById("ov-save");
+    if(saveBtn) saveBtn.addEventListener("click", function(){
+      var newId = document.getElementById("f-newassignee").value;
+      if(!newId) return;
+      var reason = document.getElementById("f-reason").value.trim();
+      var title = t.title;
+      saveBtn.disabled = true;
+      api("PATCH","/tasks/"+tid+"/reassign", {assignedTo:newId, reason:reason}).then(function(res){
+        return loadState().then(function(){
+          closeOverlay();
+          render();
+          toast('Reassigned "'+title+'" to '+res.reassignedTo+'.');
+          if(onDone) onDone();
+        });
+      }).catch(function(err){ saveBtn.disabled=false; toast(err.message, true); });
+    });
+  }
+  function openNewTaskModal(u){
+    var overlay = document.getElementById("overlay-root");
+    var staffOpts = STATE.staff.filter(function(s){return s.status==="active" && s.role==="staff";});
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov"><div class="modal">'+
+      '<div class="panel-head"><h3>New task</h3><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="field"><label>Title</label><input type="text" id="f-title" placeholder="e.g. File GSTR-1 for August" /></div>'+
+        '<div class="field"><label>Client (optional)</label><select id="f-client"><option value="">— No client —</option>'+STATE.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join("")+'</select></div>'+
+        '<div class="field-row">'+
+          '<div class="field"><label>Assign to</label><select id="f-assignee">'+staffOpts.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>';}).join("")+'</select></div>'+
+          '<div class="field"><label>Priority</label><select id="f-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>'+
+        '</div>'+
+        '<div class="field"><label>Due date</label><input type="date" id="f-due" /></div>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn" id="ov-cancel">Cancel</button><button class="btn btn-primary" id="ov-save">Assign task</button></div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov-cancel").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    document.getElementById("ov-save").addEventListener("click", function(){
+      var title = document.getElementById("f-title").value.trim();
+      if(!title){ toast("Task title is required.", true); return; }
+      if(!staffOpts.length){ toast("No active staff to assign this to.", true); return; }
+      var assigneeId = document.getElementById("f-assignee").value;
+      var assignee = byId(staffOpts, assigneeId);
+      var saveBtn = document.getElementById("ov-save");
+      var payload = {
+        title:title,
+        clientId:document.getElementById("f-client").value || null,
+        assignedTo:assigneeId,
+        priority:document.getElementById("f-priority").value,
+        due:document.getElementById("f-due").value || todayISO()
+      };
+      saveBtn.disabled = true;
+      api("POST","/tasks", payload).then(function(){
+        return loadState();
+      }).then(function(){
+        closeOverlay(); render();
+        toast('Assigned "'+title+'" to '+(assignee?assignee.name:"staff")+'.');
+      }).catch(function(err){ saveBtn.disabled=false; toast(err.message, true); });
+    });
+  }
+
+  /* ================= BILLING ================= */
+  function pageBilling(u){
+    var canAct = u.role==="partner" || u.role==="hr";
+    var completed = STATE.tasks.filter(function(t){ return t.status==="completed"; });
+    var list = completed.filter(function(t){ return ui.billingFilter==="all" || t.billing.status===ui.billingFilter; });
+    var unbilledCount = completed.filter(function(t){ return t.billing.status==="not_billed"; }).length;
+    var filters=[["all","All"],["not_billed","Not billed"],["invoiced","Invoiced"]];
+    var colCount = canAct? 7 : 6;
+    return ''+
+    '<div class="topbar"><div><h1>Billing</h1><p>Whether a GST invoice has been raised for each completed task. Export what\'s still unbilled to bring into your GST Invoice Manager.</p></div>'+
+      (canAct? '<a class="btn btn-primary" id="btn-export-billing" href="/api/tasks/export/billing.csv"'+(unbilledCount? '' : ' aria-disabled="true" style="pointer-events:none;opacity:.5;"')+'>Export unbilled ('+unbilledCount+')</a>' : '')+
+    '</div>'+
+    '<div class="content">'+
+      (!canAct? '<div class="callout" style="margin-bottom:16px;">You have read-only access to billing. Ask a Partner or HR to update a status.</div>':'')+
+      '<div class="toolbar"><div class="pill-filter">'+filters.map(function(f){return '<button data-filter="'+f[0]+'" class="'+(ui.billingFilter===f[0]?"active":"")+'">'+f[1]+'</button>';}).join("")+'</div><div class="spacer"></div><span class="section-sub">'+list.length+' of '+completed.length+' completed tasks</span></div>'+
+      '<div class="table-wrap"><table><thead><tr><th>Task</th><th>Client</th><th>Completed</th><th>Billing</th><th>Invoice #</th><th>Amount</th>'+(canAct?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
+      (list.length? list.map(function(t){
+        var b = t.billing;
+        return '<tr>'+
+          '<td><div class="cell-name">'+esc(t.title)+'</div></td>'+
+          '<td>'+(t.clientName? esc(t.clientName): '—')+'</td>'+
+          '<td class="mono">'+fmtDate(t.completedAt)+'</td>'+
+          '<td>'+chip(BILLING_META,b.status)+'</td>'+
+          '<td class="mono">'+(b.invoiceNumber? esc(b.invoiceNumber): '—')+'</td>'+
+          '<td class="mono">'+(b.amount!=null? '₹'+esc(b.amount): '—')+'</td>'+
+          (canAct? '<td><div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+              (b.status==="not_billed"? '<button class="btn btn-sm btn-primary" data-act="invoice" data-id="'+t.id+'">Mark invoiced</button>' : '<button class="btn btn-sm btn-ghost" data-act="uninvoice" data-id="'+t.id+'">Revert to not billed</button>')+
+            '</div></td>' : '')+
+        '</tr>';
+      }).join("") : '<tr><td colspan="'+colCount+'"><div class="empty-state"><strong>Nothing here</strong>No completed tasks in this view yet.</div></td></tr>')+
+      '</tbody></table></div>'+
+      '<div class="footer-note">Export downloads a CSV of completed, not-yet-invoiced tasks with client, PAN and GSTIN details — ready to bring into your GST Invoice Manager.</div>'+
+    '</div>';
+  }
+  function bindBilling(u){
+    document.querySelectorAll("[data-filter]").forEach(function(b){ b.addEventListener("click", function(){ ui.billingFilter=b.getAttribute("data-filter"); render(); }); });
+    document.querySelectorAll('[data-act="invoice"]').forEach(function(b){ b.addEventListener("click", function(){ openMarkInvoicedModal(b.getAttribute("data-id")); }); });
+    document.querySelectorAll('[data-act="uninvoice"]').forEach(function(b){ b.addEventListener("click", function(){
+      var t=taskById(b.getAttribute("data-id"));
+      if(!confirm('Revert "'+t.title+'" to not billed?')) return;
+      mutate(function(){ return api("PATCH","/tasks/"+t.id+"/billing", {action:"uninvoice"}); }, "Reverted to not billed.");
+    });});
+  }
+  function openMarkInvoicedModal(tid, onDone){
+    var t = taskById(tid); if(!t) return;
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov"><div class="modal">'+
+      '<div class="panel-head"><h3>Mark invoice raised</h3><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="callout" style="margin-bottom:14px;"><strong>'+esc(t.title)+'</strong></div>'+
+        '<div class="field"><label>Invoice number (optional)</label><input type="text" id="f-invnum" placeholder="e.g. INV-2026-0142" /></div>'+
+        '<div class="field-row">'+
+          '<div class="field"><label>Invoice date</label><input type="date" id="f-invdate" value="'+todayISO()+'" /></div>'+
+          '<div class="field"><label>Amount in ₹ (optional)</label><input type="text" id="f-invamt" placeholder="e.g. 12500" /></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn" id="ov-cancel">Cancel</button><button class="btn btn-primary" id="ov-save">Save</button></div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov-cancel").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    document.getElementById("ov-save").addEventListener("click", function(){
+      var num = document.getElementById("f-invnum").value.trim();
+      var date = document.getElementById("f-invdate").value || todayISO();
+      var amtRaw = document.getElementById("f-invamt").value.trim();
+      var saveBtn = document.getElementById("ov-save");
+      saveBtn.disabled = true;
+      api("PATCH","/tasks/"+tid+"/billing", {action:"invoice", invoiceNumber:num, invoiceDate:date, amount: amtRaw || null}).then(function(){
+        return loadState();
+      }).then(function(){
+        closeOverlay(); render();
+        toast('Marked "'+t.title+'" as invoiced.');
+        if(onDone) onDone();
+      }).catch(function(err){ saveBtn.disabled=false; toast(err.message, true); });
+    });
+  }
+
+  /* ================= STAFF & LOGINS ================= */
+  function pageStaff(u){
+    var canCreate = u.role==="partner" || u.role==="hr";
+    return ''+
+    '<div class="topbar"><div><h1>Staff & logins</h1><p>Everyone with a Filewise account. Click a row for their task history.</p></div>'+
+      (canCreate? '<button class="btn btn-primary" id="btn-new-staff">+ Create login</button>' : '')+
+    '</div>'+
+    '<div class="content">'+
+      '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Workload</th></tr></thead><tbody>'+
+      STATE.staff.map(function(s){
+        var open = s.openTasks||0, done = s.completedTasks||0;
+        return '<tr class="row-click" data-staff="'+s.id+'"><td><div style="display:flex;align-items:center;gap:9px;"><span class="avatar" style="width:26px;height:26px;font-size:11px;">'+esc(initials(s.name))+'</span><span class="cell-name">'+esc(s.name)+'</span></div></td>'+
+          '<td>'+esc(s.email)+'</td><td><span class="role-badge role-'+s.role+'">'+esc(roleLabel(s.role))+'</span></td>'+
+          '<td>'+(s.status==="active"? '<span class="chip chip-good">Active</span>' : '<span class="chip chip-neutral">Inactive</span>')+'</td>'+
+          '<td class="mono">'+fmtDate(s.joined)+'</td>'+
+          '<td>'+((open+done)? open+' open · '+done+' done' : '<span class="section-sub">No tasks yet</span>')+'</td></tr>';
+      }).join("")+
+      '</tbody></table></div>'+
+    '</div>';
+  }
+  function bindStaff(u){
+    var nb = document.getElementById("btn-new-staff"); if(nb) nb.addEventListener("click", function(){ openNewStaffModal(u); });
+    document.querySelectorAll("[data-staff]").forEach(function(row){
+      row.addEventListener("click", function(){ openStaffDrawer(row.getAttribute("data-staff"), u); });
+    });
+  }
+  function openStaffDrawer(sid,u){
+    var s = staffById(sid); if(!s) return;
+    var canManage = (u.role==="partner" || u.role==="hr") && s.id!==u.id;
+    var mine = STATE.tasks.filter(function(t){ return t.assignedTo===sid; });
+    var counts = { pending:0, in_progress:0, blocked:0, completed:0 };
+    mine.forEach(function(t){ if(counts[t.status]!==undefined) counts[t.status]++; });
+    var sorted = mine.slice().sort(function(a,b){ return new Date(b.due)-new Date(a.due); });
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay" id="ov"><div class="drawer">'+
+      '<div class="panel-head"><div style="display:flex;align-items:center;gap:10px;">'+
+          '<span class="avatar" style="width:36px;height:36px;font-size:13px;">'+esc(initials(s.name))+'</span>'+
+          '<div><h3>'+esc(s.name)+'</h3><div class="section-sub">'+esc(s.email)+'</div></div>'+
+        '</div><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div style="display:flex;align-items:center;gap:8px;">'+
+          '<span class="role-badge role-'+s.role+'">'+esc(roleLabel(s.role))+'</span>'+
+          (s.status==="active"? '<span class="chip chip-good">Active</span>' : '<span class="chip chip-neutral">Inactive</span>')+
+        '</div>'+
+        (canManage? '<button class="btn btn-sm'+(s.status==="active"?" btn-ghost":"")+'" id="btn-toggle-status" style="margin-top:10px;">'+(s.status==="active"?"Deactivate account":"Reactivate account")+'</button>' : '')+
+        '<div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin:14px 0;">'+
+          '<div class="stat-tile"><div class="stat-label">Completed</div><div class="stat-value mono">'+counts.completed+'</div></div>'+
+          '<div class="stat-tile"><div class="stat-label">Pending</div><div class="stat-value mono">'+counts.pending+'</div></div>'+
+          '<div class="stat-tile"><div class="stat-label">In progress</div><div class="stat-value mono">'+counts.in_progress+'</div></div>'+
+          '<div class="stat-tile"><div class="stat-label">Blocked</div><div class="stat-value mono">'+counts.blocked+'</div></div>'+
+        '</div>'+
+        '<div class="divider"></div>'+
+        '<h4 style="font-size:13.5px;">Task history</h4>'+
+        (sorted.length? '<div class="timeline" style="margin-top:10px;">'+sorted.map(function(t){
+            return '<div class="timeline-item"><div class="timeline-dot" style="background:var(--accent);"></div><div class="timeline-body" style="flex:1;">'+
+              '<div class="t-title">'+esc(t.title)+' '+chip(TASK_META,t.status)+'</div>'+
+              '<div class="t-meta">'+(t.clientName?esc(t.clientName)+' · ':'')+'due '+fmtDate(t.due)+'</div>'+
+              ((u.role==="partner"||u.role==="hr")? '<button class="btn btn-sm" style="margin-top:6px;" data-reassign="'+t.id+'">Reassign</button>' : '')+
+            '</div></div>';
+          }).join("")+'</div>'
+          : '<div class="empty-state">No tasks assigned yet.</div>')+
+      '</div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    overlay.querySelectorAll("[data-reassign]").forEach(function(b){
+      b.addEventListener("click", function(){ openReassignModal(b.getAttribute("data-reassign"), u, function(){ openStaffDrawer(sid,u); }); });
+    });
+    var tb = document.getElementById("btn-toggle-status");
+    if(tb) tb.addEventListener("click", function(){
+      var next = s.status==="active" ? "inactive" : "active";
+      var msg = next==="inactive" ? ('Deactivate '+s.name+"? They won't be able to sign in until reactivated.") : ("Reactivate "+s.name+"'s account?");
+      if(!confirm(msg)) return;
+      mutate(function(){ return api("PATCH","/staff/"+sid+"/status", {status:next}); },
+        s.name+(next==="inactive"?" deactivated.":" reactivated."), function(){ openStaffDrawer(sid,u); });
+    });
+  }
+  function openNewStaffModal(u){
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov"><div class="modal">'+
+      '<div class="panel-head"><h3>Create staff login</h3><button class="icon-btn" id="ov-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="field"><label>Full name</label><input type="text" id="f-name" placeholder="e.g. Priya Deshmukh" /></div>'+
+        '<div class="field"><label>Work email</label><input type="email" id="f-email" placeholder="priya.deshmukh@firm.example" /></div>'+
+        '<div class="field"><label>Role</label><select id="f-role"><option value="staff">Staff</option><option value="hr">HR</option></select></div>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn" id="ov-cancel">Cancel</button><button class="btn btn-primary" id="ov-save">Create login</button></div>'+
+    '</div></div>';
+    document.getElementById("ov-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov-cancel").addEventListener("click", closeOverlay);
+    document.getElementById("ov").addEventListener("click", function(e){ if(e.target.id==="ov") closeOverlay(); });
+    document.getElementById("ov-save").addEventListener("click", function(){
+      var name=document.getElementById("f-name").value.trim();
+      var email=document.getElementById("f-email").value.trim();
+      var role=document.getElementById("f-role").value;
+      if(!name||!email){ toast("Name and email are required.", true); return; }
+      var saveBtn = document.getElementById("ov-save");
+      saveBtn.disabled = true;
+      api("POST","/staff", {name:name, email:email, role:role}).then(function(res){
+        return loadState().then(function(){ return res; });
+      }).then(function(res){
+        showTempPasswordModal(res.staff.name, res.staff.email, res.tempPassword);
+      }).catch(function(err){ saveBtn.disabled=false; toast(err.message, true); });
+    });
+  }
+  function showTempPasswordModal(name, email, pw){
+    var overlay = document.getElementById("overlay-root");
+    overlay.innerHTML = ''+
+    '<div class="overlay center" id="ov2"><div class="modal">'+
+      '<div class="panel-head"><h3>Login created</h3><button class="icon-btn" id="ov2-close">✕</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="callout accent"><strong>'+esc(name)+'</strong> can now sign in to Filewise.</div>'+
+        '<div class="detail-grid" style="margin-top:14px;">'+
+          '<div class="detail-item"><div class="k">Email</div><div class="v mono">'+esc(email)+'</div></div>'+
+          '<div class="detail-item"><div class="k">Temporary password</div><div class="v mono">'+esc(pw)+'</div></div>'+
+        '</div>'+
+        '<p style="font-size:12px;color:var(--ink-faint);margin-top:10px;">Share this temporary password with them through a secure channel — not email in plain text. This is shown once only; it cannot be retrieved again. They\'ll be required to set their own password on first sign-in.</p>'+
+      '</div>'+
+      '<div class="panel-foot"><button class="btn btn-primary" id="ov2-done">Done</button></div>'+
+    '</div></div>';
+    document.getElementById("ov2-close").addEventListener("click", closeOverlay);
+    document.getElementById("ov2-done").addEventListener("click", function(){ closeOverlay(); render(); });
+    toast("Created login for "+name+".");
+  }
+
+  /* ================= INTEGRATIONS ================= */
+  function pageIntegrations(u){
+    var z = STATE.zoho || {};
+    var canManage = u.role==="partner";
+    var statusChip = z.connected ? '<span class="chip chip-good">Connected'+(z.accountEmail?": "+esc(z.accountEmail):"")+'</span>'
+      : (ZOHO_CONFIGURED ? '<span class="chip chip-warn">Not connected</span>' : '<span class="chip chip-neutral">Not configured</span>');
+    return ''+
+    '<div class="topbar"><div><h1>Integrations</h1><p>Connect Filewise to the tools your firm already uses.</p></div></div>'+
+    '<div class="content">'+
+      '<div class="card"><div class="card-pad">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">'+
+          '<div><h3 class="section-title">Zoho Mail</h3><p class="section-sub">Automatically detect and log signed consent confirmations that clients send back by email.</p></div>'+
+          statusChip+
+        '</div>'+
+        '<div class="divider"></div>'+
+        '<p style="font-size:13px;color:var(--ink-soft);">Once connected, Filewise watches your Zoho Mail inbox for replies from a client\'s registered email address, matches them to the consent letter that was sent, and moves that client to <strong>Received</strong> in the Consent tracker automatically — checked roughly every 10 minutes, or on demand with "Sync now" below.</p>'+
+        (z.lastError? '<div class="callout" style="margin-top:12px;border-color:var(--crit);"><strong>Last error:</strong> '+esc(z.lastError)+'</div>' : '')+
+        (z.connected && z.lastSyncedAt? '<p class="section-sub" style="margin-top:8px;">Last synced '+fmtDate(z.lastSyncedAt)+'.</p>' : '')+
+        (!ZOHO_CONFIGURED? '<div class="callout" style="margin-top:12px;">Zoho isn\'t configured on this server yet — set <span class="mono">ZOHO_CLIENT_ID</span>, <span class="mono">ZOHO_CLIENT_SECRET</span> and <span class="mono">ZOHO_REDIRECT_URI</span> as environment variables (see the README), then redeploy.</div>' : '')+
+        (!canManage? '<div class="callout" style="margin-top:12px;">Only a Partner can connect or manage this integration.</div>' : ''+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">'+
+            (z.connected? ''+
+              '<button class="btn btn-sm" id="btn-zoho-sync">Sync now</button>'+
+              '<button class="btn btn-sm btn-ghost" id="btn-zoho-disconnect">Disconnect</button>'
+              : '<a class="btn btn-sm btn-primary" href="/api/zoho/connect"'+(ZOHO_CONFIGURED? '' : ' aria-disabled="true" style="pointer-events:none;opacity:.5;"')+'>Connect Zoho Mail</a>')+
+          '</div>')+
+      '</div></div>'+
+    '</div>';
+  }
+  function bindIntegrations(u){
+    var sync = document.getElementById("btn-zoho-sync");
+    if(sync) sync.addEventListener("click", function(){
+      sync.disabled = true; sync.textContent = "Syncing…";
+      api("POST","/zoho/sync").then(function(res){
+        return loadState().then(function(){
+          render();
+          if(res.error) toast("Sync finished with an error: "+res.error, true);
+          else toast("Sync complete — checked "+(res.checked||0)+" message(s), matched "+(res.matched||0)+".");
+        });
+      }).catch(function(err){ toast(err.message, true); render(); });
+    });
+    var disc = document.getElementById("btn-zoho-disconnect");
+    if(disc) disc.addEventListener("click", function(){
+      if(!confirm("Disconnect Zoho Mail? Automatic consent-confirmation detection will stop until reconnected.")) return;
+      mutate(function(){ return api("POST","/zoho/disconnect"); }, "Zoho Mail disconnected.");
+    });
+  }
+
+  /* ---------------- Boot ---------------- */
+  function handleZohoRedirectParam(){
+    var params = new URLSearchParams(window.location.search);
+    var z = params.get("zoho");
+    if(!z) return;
+    if(z==="connected") toast("Zoho Mail connected.");
+    else if(z==="denied") toast("Zoho Mail connection was cancelled.", true);
+    else if(z==="error") toast("Couldn't connect Zoho Mail — check the server logs.", true);
+    params.delete("zoho");
+    var qs = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (qs? "?"+qs : ""));
+  }
+
+  function boot(){
+    var root = document.getElementById("root");
+    root.innerHTML = '<div class="spinner-line">Loading Filewise…</div>';
+    handleZohoRedirectParam();
+    loadState().then(function(){
+      return refreshZohoConfigured();
+    }).catch(function(){
+      STATE = null;
+    }).then(function(){
+      BOOT_DONE = true;
+      render();
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "filewise-server",
+  "version": "1.0.0",
+  "description": "Filewise practice workspace — client database, Data Protection Act consent tracking, staff logins, task assignment, and Zoho Mail auto-confirmation.",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "create-admin": "node scripts/createFirstAdmin.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "node-cron": "^3.0.3",
+    "pg": "^8.11.5",
+    "uuid": "^14.0.3"
+  }
+}
