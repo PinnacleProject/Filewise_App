@@ -4,7 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-
+const path = require("path");
 const app = express();
 
 app.set("trust proxy", 1);
@@ -29,6 +29,13 @@ const clientsRouter = require("./routes/clients");
 const tasksRouter = require("./routes/tasks");
 const zohoRouter = require("./routes/zoho");
 const stateRouter = require("./routes/state");
+
+// React frontend fallback
+const PUBLIC_DIR = path.join(__dirname, "..", "public");
+
+app.get(/^(?!\/api(?:\/|$)).*/, (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+});
 
 app.use("/api/auth", authRouter);
 app.use("/api/staff", staffRouter);
