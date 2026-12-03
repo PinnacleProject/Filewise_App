@@ -1,4 +1,16 @@
+
 {
   "version": 2,
-  "outputDirectory": "public"
+  "builds": [
+    {
+      "src": "src/server.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "src/server.js"
+    }
+  ]
 }
