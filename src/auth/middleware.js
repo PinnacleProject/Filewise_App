@@ -5,14 +5,21 @@ const COOKIE_NAME = "filewise_session";
 const TOKEN_TTL = "12h";
 
 function requireJwtSecret() {
-  if (!process.env.JWT_SECRET) {
+  const secret = process.env.JWT_SECRET;
+
+  console.error("[JWT diagnostic]", {
+    configured: Boolean(secret),
+    length: secret ? secret.length : 0,
+  });
+
+  if (!secret) {
     throw new Error(
       "JWT_SECRET is not set. Generate one (e.g. `openssl rand -hex 32`) and set it as an environment variable."
     );
   }
-  return process.env.JWT_SECRET;
-}
 
+  return secret;
+}
 function issueSessionCookie(res, staffRow) {
   const token = jwt.sign({ sub: staffRow.id }, requireJwtSecret(), {
     expiresIn: TOKEN_TTL,
