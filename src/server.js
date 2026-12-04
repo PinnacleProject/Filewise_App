@@ -81,3 +81,12 @@ app.use((err, req, res, next) => {
 // IMPORTANT: Export app for Vercel.
 // Do not call app.listen() here.
 module.exports = app;
+
+// Start server locally or on Railway
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+
+  app.listen(PORT, () => {
+    console.log(`Filewise API is running on port ${PORT}`);
+  });
+}
